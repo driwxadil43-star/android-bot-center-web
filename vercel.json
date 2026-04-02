@@ -1,0 +1,13 @@
+{
+  "buildCommand": "echo 'Static site'",
+  "outputDirectory": ".",
+  "env": {},
+  "regions": ["iad1"],
+  "functions": {},
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
