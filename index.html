@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050a0e">
+    <meta name="description" content="مركز التحكم الشامل لأتمتة تطبيقات Android">
+    <title>Android Bot Center</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23050a0e' width='192' height='192'/><text x='96' y='120' font-size='80' text-anchor='middle' fill='%2300d4ff' font-weight='bold'>🤖</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #050a0e;
+            color: #c8e8f0;
+            line-height: 1.6;
+        }
+        
+        .safe-area {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #050a0e;
+        }
+        
+        .header {
+            padding: 16px;
+            border-bottom: 1px solid #0d3349;
+            background-color: #080f14;
+        }
+        
+        .header-title {
+            color: #00d4ff;
+            font-size: 18px;
+            font-weight: 900;
+            text-align: right;
+        }
+        
+        .header-sub {
+            color: #3a7090;
+            font-size: 11px;
+            text-align: right;
+            margin-top: 2px;
+        }
+        
+        .tabs-row {
+            display: flex;
+            overflow-x: auto;
+            background-color: #080f14;
+            border-bottom: 1px solid #0d3349;
+            flex-wrap: nowrap;
+        }
+        
+        .tab {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: #3a7090;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: #00d4ff;
+            border-bottom: 2px solid #00d4ff;
+        }
+        
+        .body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .section-title {
+            color: #7aafcc;
+            font-size: 12px;
+            margin-bottom: 8px;
+            margin-top: 16px;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+        
+        .chip {
+            padding: 7px 12px;
+            border-radius: 20px;
+            border: 1px solid #2a2a40;
+            background: transparent;
+            color: #505070;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .chip:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+        
+        .chip.active {
+            border-color: #00d4ff;
+            background-color: rgba(0,212,255,0.08);
+            color: #00d4ff;
+        }
+        
+        .chip.green.active {
+            border-color: #00ff88;
+            background-color: rgba(0,255,136,0.08);
+            color: #00ff88;
+        }
+        
+        .input {
+            background-color: #080f14;
+            border: 1px solid #1a5070;
+            border-radius: 10px;
+            padding: 12px;
+            color: #c8e8f0;
+            font-size: 13px;
+            min-height: 80px;
+            font-family: inherit;
+            text-align: right;
+            resize: vertical;
+            width: 100%;
+        }
+        
+        .input::placeholder {
+            color: #3a7090;
+        }
+        
+        .gen-btn {
+            background-color: rgba(0,212,255,0.1);
+            border: 1px solid #00d4ff;
+            border-radius: 10px;
+            padding: 16px;
+            color: #00d4ff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .gen-btn:hover:not(:disabled) {
+            background-color: rgba(0,212,255,0.2);
+        }
+        
+        .gen-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .output-box {
+            background-color: #020810;
+            border: 1px solid #0d3349;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+        
+        .copy-btn {
+            background-color: rgba(0,212,255,0.1);
+            border-radius: 6px;
+            padding: 8px;
+            border: none;
+            color: #00d4ff;
+            font-size: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background-color: rgba(0,212,255,0.2);
+        }
+        
+        .output-text {
+            color: #8fbfd6;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            line-height: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-x: auto;
+        }
+        
+        .card {
+            background-color: #0a1520;
+            border: 1px solid #0d3349;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        
+        .card-title {
+            color: #00d4ff;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            text-align: right;
+        }
+        
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #0d3349;
+            text-align: right;
+        }
+        
+        .list-title {
+            color: #c8e8f0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .list-desc {
+            color: #3a7090;
+            font-size: 11px;
+        }
+        
+        .platform-card {
+            background-color: #0a1520;
+            border: 1px solid #0d3349;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .platform-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            justify-content: flex-end;
+        }
+        
+        .platform-icon {
+            font-size: 28px;
+        }
+        
+        .platform-name {
+            color: #c8e8f0;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: right;
+        }
+        
+        .platform-method {
+            color: #3a7090;
+            font-size: 11px;
+            text-align: right;
+        }
+        
+        .feature-chip {
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: rgba(0,255,136,0.05);
+            border: 1px solid rgba(0,255,136,0.2);
+            color: #00ff88;
+            font-size: 11px;
+        }
+        
+        .step-card {
+            display: flex;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #0d3349;
+        }
+        
+        .step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            border: 2px solid #00d4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .step-num-text {
+            color: #00d4ff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        
+        .step-title {
+            color: #c8e8f0;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-align: right;
+        }
+        
+        .step-desc {
+            color: #7aafcc;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: right;
+            white-space: pre-wrap;
+        }
+        
+        .warn-box {
+            background-color: rgba(255,107,53,0.06);
+            border: 1px solid rgba(255,107,53,0.3);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+        
+        .warn-text {
+            color: #fb923c;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: right;
+        }
+        
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .flow-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .flow-box {
+            border: 1px solid #00d4ff;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        
+        .flow-box-text {
+            color: #00d4ff;
+            font-size: 11px;
+        }
+        
+        .flow-arrow {
+            color: #3a7090;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="safe-area">
+        <div class="header">
+            <div class="header-title">🤖 ANDROID BOT CENTER</div>
+            <div class="header-sub">مركز التحكم الشامل</div>
+        </div>
+        
+        <div class="tabs-row" id="tabsRow"></div>
+        
+        <div class="body" id="body"></div>
+    </div>
+    
+    <script>
+        const APPS = [
+            { id: 'instagram', label: '📸 انستغرام' },
+            { id: 'tiktok', label: '🎵 تيك توك' },
+            { id: 'twitter', label: '🐦 تويتر/X' },
+            { id: 'whatsapp', label: '💬 واتساب' },
+            { id: 'telegram', label: '✈️ تيليغرام' },
+            { id: 'youtube', label: '▶️ يوتيوب' },
+        ];
+        
+        const TASKS = [
+            { id: 'post', label: 'نشر محتوى' },
+            { id: 'reply', label: 'رد تلقائي' },
+            { id: 'scrape', label: 'سكرابينج' },
+            { id: 'follow', label: 'متابعة/إلغاء' },
+            { id: 'like', label: 'إعجابات' },
+            { id: 'dm', label: 'رسائل مباشرة' },
+            { id: 'schedule', label: 'جدولة' },
+            { id: 'accounts', label: 'إدارة حسابات' },
+        ];
+        
+        const TABS = ['🤖 مولّد الكود', '📐 المعمارية', '📱 المنصات', '⚙️ التثبيت'];
+        
+        let state = {
+            activeTab: 0,
+            selectedApps: [],
+            selectedTasks: [],
+            prompt: '',
+            loading: false,
+            output: ''
+        };
+        
+        function toggleApp(id) {
+            if (state.selectedApps.includes(id)) {
+                state.selectedApps = state.selectedApps.filter(a => a !== id);
+            } else {
+                state.selectedApps.push(id);
+            }
+            render();
+        }
+        
+        function toggleTask(id) {
+            if (state.selectedTasks.includes(id)) {
+                state.selectedTasks = state.selectedTasks.filter(t => t !== id);
+            } else {
+                state.selectedTasks.push(id);
+            }
+            render();
+        }
+        
+        async function generateCode() {
+            if (!state.selectedApps.length && !state.selectedTasks.length && !state.prompt.trim()) {
+                alert('اختر تطبيقاً أو مهمة أولاً');
+                return;
+            }
+            
+            state.loading = true;
+            state.output = '';
+            render();
+            
+            const appNames = {
+                instagram: 'انستغرام',
+                tiktok: 'تيك توك',
+                twitter: 'تويتر/X',
+                whatsapp: 'واتساب',
+                telegram: 'تيليغرام',
+                youtube: 'يوتيوب'
+            };
+            
+            const taskNames = {
+                post: 'نشر محتوى',
+                reply: 'رد تلقائي',
+                scrape: 'سكرابينج',
+                follow: 'متابعة',
+                like: 'إعجابات',
+                dm: 'رسائل مباشرة',
+                schedule: 'جدولة',
+                accounts: 'إدارة حسابات'
+            };
+            
+            const appStr = state.selectedApps.map(a => appNames[a] || a).join(', ') || 'عام';
+            const taskStr = state.selectedTasks.map(t => taskNames[t] || t).join(', ') || 'عام';
+            
+            const userPrompt = `أنت خبير أتمتة أندرويد. اكتب كود Python كامل مع Appium وUIAutomator2 لـ:
+التطبيقات: ${appStr}
+المهام: ${taskStr}
+${state.prompt ? 'تفاصيل: ' + state.prompt : ''}
+الكود يجب أن يكون: قابل للتشغيل، مع try/except، تأخيرات عشوائية، تعليقات عربية. ابدأ مباشرة بالكود.`;
+            
+            try {
+                const res = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{ role: 'user', content: userPrompt }],
+                    }),
+                });
+                const data = await res.json();
+                state.output = data.content?.map(b => b.text || '').join('') || 'حدث خطأ';
+            } catch (e) {
+                state.output = 'خطأ في الاتصال: ' + e.message;
+            }
+            
+            state.loading = false;
+            render();
+        }
+        
+        function copyCode() {
+            navigator.clipboard.writeText(state.output).then(() => {
+                alert('✅ تم نسخ الكود');
+            });
+        }
+        
+        function render() {
+            // Render tabs
+            const tabsRow = document.getElementById('tabsRow');
+            tabsRow.innerHTML = TABS.map((t, i) => `
+                <button class="tab ${state.activeTab === i ? 'active' : ''}" onclick="setActiveTab(${i})">
+                    ${t}
+                </button>
+            `).join('');
+            
+            // Render content
+            const body = document.getElementById('body');
+            
+            if (state.activeTab === 0) {
+                body.innerHTML = `
+                    <div>
+                        <div class="section-title">اختر التطبيق</div>
+                        <div class="chip-row">
+                            ${APPS.map(a => `
+                                <button class="chip ${state.selectedApps.includes(a.id) ? 'active' : ''}" 
+                                    onclick="toggleApp('${a.id}')">
+                                    ${a.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="section-title">نوع المهمة</div>
+                        <div class="chip-row">
+                            ${TASKS.map(t => `
+                                <button class="chip green ${state.selectedTasks.includes(t.id) ? 'active' : ''}" 
+                                    onclick="toggleTask('${t.id}')">
+                                    ${t.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="section-title">تفاصيل إضافية (اختياري)</div>
+                        <textarea class="input" placeholder="مثال: أريد بوت ينشر يومياً..." 
+                            onchange="state.prompt = this.value">${state.prompt}</textarea>
+                        
+                        <button class="gen-btn" onclick="generateCode()" ${state.loading ? 'disabled' : ''}>
+                            ${state.loading ? '⏳ جاري التوليد...' : '⚡ توليد الكود بالذكاء الاصطناعي'}
+                        </button>
+                        
+                        ${state.output ? `
+                            <div class="output-box">
+                                <button class="copy-btn" onclick="copyCode()">📋 نسخ الكود</button>
+                                <div class="output-text">${state.output}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (state.activeTab === 1) {
+                body.innerHTML = `
+                    <div>
+                        <div class="card">
+                            <div class="card-title">⚡ المعمارية الموصى بها</div>
+                            <div class="flow-row">
+                                ${['🐍 Python', '📡 ADB', '📱 Android', '📲 Apps'].map((item, i) => `
+                                    <div class="flow-item">
+                                        <div class="flow-box"><div class="flow-box-text">${item}</div></div>
+                                        ${i < 3 ? '<div class="flow-arrow">→</div>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">🔧 الحزمة التقنية</div>
+                            ${[
+                                ['🐍 Python 3.11+', 'لغة التحكم الرئيسية'],
+                                ['📱 Appium 2.0', 'أتمتة الواجهة'],
+                                ['🤖 UIAutomator2', 'تحكم مباشر'],
+                                ['📡 ADB Tools', 'تحكم بالجهاز'],
+                                ['⏰ APScheduler', 'جدولة المهام'],
+                                ['🖥 LDPlayer 9', 'محاكي الأندرويد'],
+                            ].map(([title, desc]) => `
+                                <div class="list-item">
+                                    <div class="list-desc">${desc}</div>
+                                    <div class="list-title">${title}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (state.activeTab === 2) {
+                body.innerHTML = `
+                    <div>
+                        ${[
+                            { name: 'انستغرام / تيك توك', icon: '📸', method: 'Appium + UIAutomator2', features: ['نشر صور/فيديو', 'تعليقات', 'رسائل DM', 'متابعة'] },
+                            { name: 'تويتر / X', icon: '🐦', method: 'Twitter API v2', features: ['نشر تغريدات', 'API رسمي', 'جدولة مدمجة'] },
+                            { name: 'واتساب', icon: '💬', method: 'Selenium + ADB', features: ['إرسال رسائل', 'رد تلقائي', 'إرسال ملفات'] },
+                            { name: 'تيليغرام', icon: '✈️', method: 'Pyrogram / aiogram', features: ['Bot API رسمي', 'قنوات وجروبات', 'سكرابينج سهل'] },
+                            { name: 'يوتيوب', icon: '▶️', method: 'YouTube Data API v3', features: ['رفع فيديوهات', 'API رسمي قوي', 'إدارة تعليقات'] },
+                        ].map(p => `
+                            <div class="platform-card">
+                                <div class="platform-header">
+                                    <div style="flex: 1; text-align: right;">
+                                        <div class="platform-name">${p.name}</div>
+                                        <div class="platform-method">${p.method}</div>
+                                    </div>
+                                    <div class="platform-icon">${p.icon}</div>
+                                </div>
+                                <div class="chip-row">
+                                    ${p.features.map(f => `
+                                        <div class="feature-chip">✓ ${f}</div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (state.activeTab === 3) {
+                body.innerHTML = `
+                    <div>
+                        ${[
+                            { n: '1', title: 'تثبيت Python', desc: 'حمّل Python 3.11+ من python.org ثم:\\npip install appium-python-client uiautomator2 APScheduler' },
+                            { n: '2', title: 'تثبيت Android SDK', desc: 'حمّل Android Studio من developer.android.com\\nيتضمن ADB وكل الأدوات المطلوبة' },
+                            { n: '3', title: 'تثبيت LDPlayer 9', desc: 'حمّله من ldplayer.net\\nفعّل ADB في الإعدادات ثم:\\nadb connect 127.0.0.1:5555' },
+                            { n: '4', title: 'تثبيت Appium', desc: 'npm install -g appium@next\\nappium driver install uiautomator2\\nappium --port 4723' },
+                            { n: '5', title: 'اختبار النظام', desc: 'شغّل السكريبت المولّد من التبويب الأول وتأكد من الاتصال' },
+                        ].map(step => `
+                            <div class="step-card">
+                                <div class="step-num"><div class="step-num-text">${step.n}</div></div>
+                                <div>
+                                    <div class="step-title">${step.title}</div>
+                                    <div class="step-desc">${step.desc}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                        
+                        <div class="warn-box">
+                            <div class="warn-text">⚠️ الأتمتة تخالف شروط بعض التطبيقات. استخدم للأغراض الشخصية فقط.</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        function setActiveTab(index) {
+            state.activeTab = index;
+            render();
+        }
+        
+        // Initial render
+        render();
+        
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
