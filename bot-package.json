@@ -1,0 +1,17 @@
+{
+  "name": "android-bot-center-github-bot",
+  "version": "1.0.0",
+  "description": "بوت GitHub شامل لـ Android Bot Center",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "nodemon bot.js"
+  },
+  "keywords": ["github", "bot", "automation", "android"],
+  "author": "Android Bot Center",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {}
+}
